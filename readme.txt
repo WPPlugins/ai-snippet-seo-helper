@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title, ai
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,10 @@ For details, including data handling and retention, please see:
 2. Settings — site key, usage overview, model & prompt
 
 == Changelog ==
+
+= 1.0.3 =
+* Tweak: Removed the custom “View details” link from the plugin row. WordPress now shows the standard link to the WordPress.org plugin page.
+* Tweak: Removed the extra sidebar intro text from the settings UI.
 
 = 1.0.2 =
 * Tweak: Added WordPress.org style “View details” link to the Plugins screen.

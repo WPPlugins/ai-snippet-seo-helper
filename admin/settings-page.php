@@ -257,9 +257,6 @@ function aish_render_settings_page() {
 	<div class="aish-wrapper">
 		<aside class="aish-sidebar">
 			<h2>AI Snippet SEO Helper</h2>
-<p class="intro-txt" style="margin-top:8px;">
-	This plugin works as an integration for the Rank Math SEO plugin. It adds AI snippet generation into Rank Math’s snippet editor.
-</p>
 			<nav>
 				<a href="<?php echo esc_url( add_query_arg('tab','site-key',admin_url('admin.php?page=ai-snippet-seo-helper')) ); ?>"
 				   class="<?php echo $tab==='site-key' ? 'active' : ''; ?>">Site Key Management</a>

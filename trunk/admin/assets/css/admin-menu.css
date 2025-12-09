@@ -1,0 +1,18 @@
+/* AI Snippet SEO Helper — Menu Icon Mask */
+
+#adminmenu #toplevel_page_ai-snippet-seo-helper .wp-menu-image img {
+	display: none !important;
+}
+
+#adminmenu #toplevel_page_ai-snippet-seo-helper .wp-menu-image {
+	color: #a7aaad !important;
+	background-color: currentColor !important;
+	-webkit-mask: url("../img/ai-snippet-seo-helper.svg") center/18px 18px no-repeat;
+	        mask: url("../img/ai-snippet-seo-helper.svg") center/18px 18px no-repeat;
+}
+
+#adminmenu li#toplevel_page_ai-snippet-seo-helper:hover > a .wp-menu-image,
+#adminmenu li#toplevel_page_ai-snippet-seo-helper.wp-has-current-submenu > a .wp-menu-image,
+#adminmenu li#toplevel_page_ai-snippet-seo-helper.current > a .wp-menu-image {
+	color: inherit !important;
+}

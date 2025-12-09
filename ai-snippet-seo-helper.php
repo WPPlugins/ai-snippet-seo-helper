@@ -2,7 +2,7 @@
 /*
 Plugin Name: AI Snippet SEO Helper
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug. Requires Rank Math SEO.
-Version:     1.0.2
+Version:     1.0.3
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com/
 Text Domain: ai-snippet-seo-helper
@@ -22,7 +22,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.2' );
+define( 'AISH_VERSION',  '1.0.3' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -650,23 +650,4 @@ add_action('pre_get_posts', function($q){
         return;
     }
 });
-
-/* PLUGIN LIST: WordPress.org "View details" link */
-add_filter( 'plugin_row_meta', function ( $links, $file ) {
-    if ( $file !== plugin_basename( __FILE__ ) ) {
-        return $links;
-    }
-
-    $url = network_admin_url(
-        'plugin-install.php?tab=plugin-information&plugin=ai-snippet-seo-helper&TB_iframe=true&width=600&height=550'
-    );
-
-    $links[] = sprintf(
-        '<a href="%s" class="thickbox open-plugin-details-modal">%s</a>',
-        esc_url( $url ),
-        esc_html__( 'View details', 'ai-snippet-seo-helper' )
-    );
-
-    return $links;
-}, 10, 2 );
 
