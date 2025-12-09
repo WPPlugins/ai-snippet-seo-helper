@@ -1,16 +1,15 @@
 <?php
 /*
 Plugin Name: AI Snippet SEO Helper
-Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug. Requires Rank Math SEO.
-Version:     1.0.3
+Plugin URI:  https://rankpilotai.com/
+Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
+Version: 1.0.4
 Author:      RankPilotAI
-Author URI:  https://rankpilotai.com/
+Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
 Domain Path: /languages
 Requires at least: 5.8
-Tested up to:      6.9
 Requires PHP:      7.4
-Requires Plugins:  seo-by-rank-math
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 */
