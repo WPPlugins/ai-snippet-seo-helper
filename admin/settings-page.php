@@ -239,14 +239,14 @@ function aish_render_settings_page() {
 		update_option( AISH_OPT_KEY, $opts );
 	}
 
-	/* 6) CTA (button label & URL) depends on membership tier */
+		/* 6) CTA (button label & URL) depends on membership tier */
 	if ( $membership === 'free' ) {
-	$token_btn_label = 'View RankPilotAI plans';
-	$token_btn_url   = 'https://rankpilotai.com/ai-snippet-seo-helper-pricing/';
-} else {
-	$token_btn_label = 'Manage tokens at RankPilotAI';
-	$token_btn_url   = 'https://rankpilotai.com/tokens-2/?plugin=ai-snippet-seo-helper';
-}
+		$token_btn_label = 'GET PREMIUM NOW';
+		$token_btn_url   = 'https://rankpilotai.com/ai-snippet-seo-helper-pricing/';
+	} else {
+		$token_btn_label = 'BUY TOKENS';
+		$token_btn_url   = 'https://rankpilotai.com/tokens-2/?plugin=ai-snippet-seo-helper';
+	}
 
 	/* =======================  HTML OUTPUT  ======================= */
 	?>

@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title, ai
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,9 @@ For details, including data handling and retention, please see:
 2. Settings — site key, usage overview, model & prompt
 
 == Changelog ==
+
+= 1.0.5 =
+* Settings page: token usage normalization + CTA button labels
 
 = 1.0.4 =
 * Fix: Adjusted plugin file structure so activation from the Add Plugins screen works without errors.
