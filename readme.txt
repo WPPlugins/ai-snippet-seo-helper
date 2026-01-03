@@ -1,14 +1,14 @@
 === AI Snippet SEO Helper ===
 Contributors: rankpilotai
-Tags: rank math, seo, snippets, meta description, title, ai
+Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug. Requires Rank Math SEO.
+AI assistant for Rank Math: generate SEO titles, meta descriptions, focus keywords and optional slugs in one click.
 
 == Description ==
 AI Snippet SEO Helper adds AI generation to the Rank Math SEO snippet editor. It creates SEO friendly titles, meta descriptions, focus keywords and optional slugs directly inside the Rank Math meta box with a single click. The plugin works natively with Rank Math and supports scoring, bulk tools and optional auto slug.
@@ -84,6 +84,9 @@ For details, including data handling and retention, please see:
 2. Settings — site key, usage overview, model & prompt
 
 == Changelog ==
+
+= 1.0.6 =
+* Maintenance: minor version consistency updates and small documentation/copy cleanup. No functional changes.
 
 = 1.0.5 =
 * Settings page: token usage normalization + CTA button labels
