@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,10 +85,13 @@ For details, including data handling and retention, please see:
 
 == Changelog ==
 
+= 1.0.9 =
+* UI: Settings header now displays the official AI Snippet SEO Helper logo.
+* Fix: Restored animated GIF plugin icons on WordPress.org listing.
+
 = 1.0.8 =
 * UI: Redesigned settings page with modern card-based layout, gradient header, improved navigation and responsive design.
 * UI: Modernized admin CSS for metabox, generate button and score badges.
-* UI: Updated plugin icon to official RankPilotAI logo (PNG).
 * Tweak: Changed token CTA button label to "Buy Tokens" for clarity.
 
 = 1.0.7 =

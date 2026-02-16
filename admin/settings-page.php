@@ -200,11 +200,7 @@ function aish_render_settings_page() {
 			<div class="aish-header-inner">
 				<div class="aish-header-left">
 					<div class="aish-logo-icon">
-						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M12 2L2 7l10 5 10-5-10-5z"/>
-							<path d="M2 17l10 5 10-5"/>
-							<path d="M2 12l10 5 10-5"/>
-						</svg>
+						<img src="<?php echo esc_url( AISH_URL . 'admin/assets/img/header-logo.png' ); ?>" alt="AI Snippet SEO Helper" width="36" height="36">
 					</div>
 					<div>
 						<h1 class="aish-header-title">AI Snippet SEO Helper</h1>
