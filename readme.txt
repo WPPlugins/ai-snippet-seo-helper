@@ -2,9 +2,9 @@
 Contributors: rankpilotai
 Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
-Tested up to: 6.9
+Tested up to: 6.9.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,9 @@ For details, including data handling and retention, please see:
 2. Settings — site key, usage overview, model & prompt
 
 == Changelog ==
+
+= 1.0.10 =
+* Maintenance: tested with WordPress 6.9.1, minor compatibility improvements.
 
 = 1.0.9 =
 * UI: Settings header now displays the official AI Snippet SEO Helper logo.

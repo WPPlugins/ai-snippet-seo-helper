@@ -3,7 +3,7 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.9
+Version: 1.0.10
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
