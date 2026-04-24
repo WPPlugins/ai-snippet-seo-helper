@@ -1,6 +1,6 @@
 /*!
  * AI Snippet SEO Helper — Admin JS
- * Version: 1.0.0
+ * Version: 1.0.11
  * ---------------------------------------------
  * - Adds the “Generate with AI” UX in the editor
  * - Syncs Rank Math fields & live SERP preview

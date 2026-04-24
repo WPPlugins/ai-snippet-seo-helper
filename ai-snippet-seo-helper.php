@@ -3,7 +3,7 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.10
+Version: 1.0.11
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
@@ -21,7 +21,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.9' );
+define( 'AISH_VERSION',  '1.0.11' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -101,7 +101,8 @@ if ( ! function_exists('aish_get_token_status') ) {
 /* ADMIN ASSETS (post editor + list/bulk) */
 function aish_enqueue_admin_assets( $hook ) {
     $force = ! empty( $_GET['aish_job'] );
-    if ( ! $force && ! in_array( $hook, [ 'post.php', 'post-new.php', 'edit.php' ], true ) ) {
+    $is_settings = ( $hook === 'toplevel_page_ai-snippet-seo-helper' );
+    if ( ! $force && ! $is_settings && ! in_array( $hook, [ 'post.php', 'post-new.php', 'edit.php' ], true ) ) {
         return;
     }
 
@@ -131,12 +132,103 @@ function aish_enqueue_admin_assets( $hook ) {
 			'site_token' => $opts['site_token'] ?? '',
 			'rest_url'   => home_url( '/wp-json/rankpilotai/v1' ),
 			'home'       => home_url( '/' ),
+			'mode'       => aish_active_mode(),
 		]
 	);
 }
 add_action( 'admin_enqueue_scripts', 'aish_enqueue_admin_assets' );
 add_action( 'wp_ajax_aish_bulk_tick',   'aish_ajax_bulk_tick' );
 add_action( 'wp_ajax_aish_bulk_cancel', 'aish_ajax_bulk_cancel' );
+
+/* Trial register AJAX */
+function aish_ajax_trial_register() {
+	check_ajax_referer( 'aish_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( [ 'msg' => 'Unauthorized' ] );
+	}
+
+	$res = wp_remote_post( 'https://rankpilotai.com/wp-json/rankpilotai/v1/trial-register', [
+		'headers' => [ 'Content-Type' => 'application/json' ],
+		'body'    => wp_json_encode( [
+			'site_url' => home_url(),
+			'domain'   => parse_url( home_url(), PHP_URL_HOST ),
+			'plugin'   => 'ai-snippet-seo-helper',
+		] ),
+		'timeout' => 15,
+	] );
+
+	if ( is_wp_error( $res ) ) {
+		wp_send_json_error( [ 'msg' => $res->get_error_message() ] );
+	}
+
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$json = json_decode( wp_remote_retrieve_body( $res ), true );
+
+	if ( $code !== 200 || empty( $json['trial_token'] ) ) {
+		wp_send_json_error( [ 'msg' => $json['error'] ?? 'Registration failed.' ] );
+	}
+
+	$opts = get_option( AISH_OPT_KEY, [] );
+	$opts['trial_token']     = sanitize_text_field( $json['trial_token'] );
+	$opts['trial_remaining'] = (int) ( $json['remaining'] ?? 25 );
+	update_option( AISH_OPT_KEY, $opts );
+
+	wp_send_json_success( [
+		'trial_token' => $opts['trial_token'],
+		'remaining'   => $opts['trial_remaining'],
+	] );
+}
+add_action( 'wp_ajax_aish_trial_register', 'aish_ajax_trial_register' );
+
+/* Save BYOK key AJAX */
+function aish_ajax_save_byok_key() {
+	check_ajax_referer( 'aish_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( [ 'msg' => 'Unauthorized' ] );
+	}
+
+	$key = sanitize_text_field( wp_unslash( $_POST['openai_key'] ?? '' ) );
+	if ( ! $key || strpos( $key, 'sk-' ) !== 0 ) {
+		wp_send_json_error( [ 'msg' => 'Invalid API key. Must start with sk-' ] );
+	}
+
+	$opts = get_option( AISH_OPT_KEY, [] );
+	$opts['openai_key'] = $key;
+	update_option( AISH_OPT_KEY, $opts );
+
+	wp_send_json_success( [ 'masked' => substr( $key, 0, 7 ) . '...' . substr( $key, -4 ) ] );
+}
+add_action( 'wp_ajax_aish_save_byok_key', 'aish_ajax_save_byok_key' );
+
+/* Remove BYOK key AJAX */
+function aish_ajax_remove_byok_key() {
+	check_ajax_referer( 'aish_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( [ 'msg' => 'Unauthorized' ] );
+	}
+
+	$opts = get_option( AISH_OPT_KEY, [] );
+	unset( $opts['openai_key'] );
+	update_option( AISH_OPT_KEY, $opts );
+
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_aish_remove_byok_key', 'aish_ajax_remove_byok_key' );
+
+/* Remove trial AJAX */
+function aish_ajax_remove_trial() {
+	check_ajax_referer( 'aish_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( [ 'msg' => 'Unauthorized' ] );
+	}
+
+	$opts = get_option( AISH_OPT_KEY, [] );
+	unset( $opts['trial_token'], $opts['trial_remaining'] );
+	update_option( AISH_OPT_KEY, $opts );
+
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_aish_remove_trial', 'aish_ajax_remove_trial' );
 
 /* OPTIONAL Rank Math metabox button (kept commented intentionally) */
 // add_action( 'rank_math/metabox/before', 'aish_add_rm_button' );
@@ -292,61 +384,89 @@ function aish_ajax_bulk_cancel(){
 	wp_send_json_success();
 }
 
-/* MAIN GENERATOR (single post) */
+/* MAIN GENERATOR (single post) — routes by active mode */
 function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 
-	$opts       = get_option( AISH_OPT_KEY, [] );
+	$opts = get_option( AISH_OPT_KEY, [] );
 	if ( ! isset( $opts['auto_slug'] ) ) $opts['auto_slug'] = 'no';
-	$site_token = $opts['site_token'] ?? '';
 
-	if ( ! $site_token ) {
-		throw new Exception( 'No site token.' );
+	$mode = aish_active_mode();
+
+	if ( $mode === 'none' ) {
+		throw new Exception( 'Please configure the plugin in Settings first.' );
 	}
 
 	$title   = get_the_title( $post_id );
 	$content = wp_strip_all_tags( get_post_field( 'post_content', $post_id ) );
-	$excerpt = wp_trim_words( $content, 50, '…' );
+	$excerpt = wp_trim_words( $content, 50, '...' );
 
-	/* Focus Keyword fallback */
 	$focus_kw = get_post_meta( $post_id, 'rank_math_focus_keyword', true );
 	if ( $opts['auto_slug'] !== 'yes' && empty( $focus_kw ) ) {
 		$slug_now = get_post_field( 'post_name', $post_id );
 		$focus_kw = preg_replace( '/[-_]+/', ' ', $slug_now );
 	}
 
-	$payload = [
+	$post_data = [
 		'context_type'  => 'post',
 		'post_title'    => $title,
 		'post_excerpt'  => $excerpt,
 		'post_type'     => get_post_type( $post_id ),
 		'focus_keyword' => $focus_kw,
-		'model'         => $opts['model_choice'] ?? 'gpt-4-turbo',
-		'custom_prompt' => trim( (string) ( $opts['custom_prompt'] ?? '' ) ),
-		'domain'        => parse_url( home_url(), PHP_URL_HOST ),
-		'plugin'        => 'ai-snippet-seo-helper',
+		'slug'          => get_post_field( 'post_name', $post_id ),
 	];
 
-	$payload['slug']      = get_post_field( 'post_name', $post_id );
-	$payload['auto_slug'] = ( $opts['auto_slug'] ?? 'no' ) === 'yes';
+	$remaining = null;
 
-	$plugin_slug = 'ai-snippet-seo-helper';
-	$model  = strtolower($opts['model_choice'] ?? 'gpt-4-turbo');
-	$need   = aish_model_cost($model);
+	/* ── Route by mode ── */
+	if ( $mode === 'pro' ) {
 
-	$status = function_exists('aish_check_token_status')
-		? aish_check_token_status($site_token)
-		: aish_get_token_status($site_token, $plugin_slug);
+		$site_token = $opts['site_token'] ?? '';
+		$model  = strtolower( $opts['model_choice'] ?? 'gpt-4-turbo' );
+		$need   = aish_model_cost( $model );
 
-	$remaining = aish_status_remaining($status);
+		$status    = function_exists('aish_check_token_status')
+			? aish_check_token_status( $site_token )
+			: aish_get_token_status( $site_token, 'ai-snippet-seo-helper' );
+		$remaining = aish_status_remaining( $status );
 
-	if ($remaining <= 0) {
-	    throw new Exception('No tokens left. Please upgrade.');
+		if ( $remaining <= 0 ) throw new Exception( 'No tokens left. Please upgrade.' );
+		if ( $remaining < $need ) throw new Exception( 'Not enough tokens for the selected model.' );
+
+		$payload = array_merge( $post_data, [
+			'model'         => $model,
+			'custom_prompt' => trim( (string) ( $opts['custom_prompt'] ?? '' ) ),
+			'domain'        => parse_url( home_url(), PHP_URL_HOST ),
+			'plugin'        => 'ai-snippet-seo-helper',
+			'auto_slug'     => ( $opts['auto_slug'] ?? 'no' ) === 'yes',
+		] );
+
+		$res = aish_call_rankpilot_api( $site_token, $payload );
+
+	} elseif ( $mode === 'byok' ) {
+
+		$api_key = $opts['openai_key'] ?? '';
+		if ( ! $api_key ) throw new Exception( 'OpenAI API key missing.' );
+
+		$res = aish_call_openai_direct( $api_key, $post_data );
+		if ( ! empty( $res['error'] ) ) throw new Exception( $res['error'] );
+
+	} elseif ( $mode === 'trial' ) {
+
+		$trial_token = $opts['trial_token'] ?? '';
+		if ( ! $trial_token ) throw new Exception( 'Trial token missing.' );
+
+		$res = aish_call_trial_api( $trial_token, $post_data );
+		if ( ! empty( $res['error'] ) ) {
+			$msg = $res['error'];
+			if ( ! empty( $res['exhausted'] ) ) $msg = 'Free trial tokens exhausted. Enter an OpenAI API key or upgrade to Pro.';
+			throw new Exception( $msg );
+		}
+		$remaining = $res['remaining'] ?? null;
+		if ( $remaining !== null ) {
+			$opts['trial_remaining'] = (int) $remaining;
+			update_option( AISH_OPT_KEY, $opts );
+		}
 	}
-	if ($remaining < $need) {
-	    throw new Exception('Not enough tokens for the selected model');
-	}
-
-	$res = aish_call_rankpilot_api( $site_token, $payload );
 
 	$kw   = $res['keyword']     ?? '';
 	$ti   = $res['title']       ?? '';
@@ -358,8 +478,8 @@ function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 	if ( $ti )   update_post_meta( $post_id, 'rank_math_title',         $ti );
 	if ( $desc ) update_post_meta( $post_id, 'rank_math_description',   $desc );
 
-	/* Optional slug update */
-	$auto = $opts['auto_slug'] ?? 'no';
+	/* Optional slug update (Pro only) */
+	$auto = ( $mode === 'pro' ) ? ( $opts['auto_slug'] ?? 'no' ) : 'no';
 	if ( $auto === 'yes' && $slug ) {
 		$san          = sanitize_title( $slug );
 		$current_slug = get_post_field( 'post_name', $post_id );
@@ -380,18 +500,22 @@ function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 	update_post_meta( $post_id, '_aish_score',         $sc['score'] );
 
 	if ( $return ) {
-		return [
+		$out = [
 			'keyword' => $kw,
 			'title'   => $ti,
 			'desc'    => $desc,
 			'slug'    => $final_slug,
 			'score'   => $sc['score'],
 		];
+		if ( $remaining !== null ) $out['remaining'] = $remaining;
+		return $out;
 	}
 }
 
-/* BULK-ACTION SUPPORT */
+/* BULK-ACTION SUPPORT (Pro only) */
 function aish_register_bulk_actions() {
+
+	if ( aish_active_mode() !== 'pro' ) return;
 
 	$pts = get_post_types( [ 'public' => true ], 'names' );
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * AI Snippet SEO Helper — Helper Functions
- * Version: 1.0.0
+ * Version: 1.0.11
  * 
  * Provides:
  * - Snippet score calculation
@@ -15,6 +15,138 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/*───────────────────────────────────────────────────────────────
+ * Active mode: pro > byok > trial > none
+ *───────────────────────────────────────────────────────────────*/
+function aish_active_mode(): string {
+    $opt = get_option( AISH_OPT_KEY, [] );
+    if ( ! empty( $opt['site_token'] ) )  return 'pro';
+    if ( ! empty( $opt['openai_key'] ) )  return 'byok';
+    if ( ! empty( $opt['trial_token'] ) ) return 'trial';
+    return 'none';
+}
+
+/*───────────────────────────────────────────────────────────────
+ * BYOK: Direct OpenAI call for SEO snippets
+ *───────────────────────────────────────────────────────────────*/
+function aish_call_openai_direct( string $api_key, array $post_data ): array {
+
+    $post_title   = $post_data['post_title']   ?? '';
+    $post_excerpt = $post_data['post_excerpt'] ?? '';
+    $post_type    = $post_data['post_type']    ?? 'post';
+    $slug         = $post_data['slug']         ?? '';
+
+    $prompt = "You are an expert SEO specialist. Analyze the following content and generate optimized SEO metadata.\n\n"
+        . "Post Type: {$post_type}\n"
+        . "Title: {$post_title}\n"
+        . "Content Summary: {$post_excerpt}\n"
+        . "Current URL Slug: {$slug}\n\n"
+        . "Generate a JSON response with these exact fields:\n"
+        . "- \"keyword\": A concise focus keyword (2-4 words) that best represents the content\n"
+        . "- \"title\": An SEO-optimized page title (50-60 characters) that includes the focus keyword\n"
+        . "- \"description\": A compelling meta description (120-155 characters) that includes the focus keyword\n"
+        . "- \"slug\": A short, keyword-rich URL slug using only lowercase letters, numbers, and hyphens\n\n"
+        . "Rules:\n"
+        . "1. The focus keyword MUST appear in the title, description, AND slug\n"
+        . "2. Title should be engaging with the keyword placed near the beginning\n"
+        . "3. Description should summarize the content and encourage clicks\n"
+        . "4. Slug should be concise (3-5 words) and SEO-friendly\n"
+        . "5. All text must be in the same language as the original content\n\n"
+        . "Return ONLY valid JSON, no other text.";
+
+    $body = [
+        'model'       => 'gpt-4.1-mini',
+        'messages'    => [
+            [ 'role' => 'user', 'content' => $prompt ],
+        ],
+        'max_tokens'  => 500,
+        'temperature' => 0.3,
+    ];
+
+    $res = wp_remote_post( 'https://api.openai.com/v1/chat/completions', [
+        'headers' => [
+            'Authorization' => 'Bearer ' . $api_key,
+            'Content-Type'  => 'application/json',
+        ],
+        'body'    => wp_json_encode( $body ),
+        'timeout' => 30,
+    ] );
+
+    if ( is_wp_error( $res ) ) {
+        return [ 'error' => $res->get_error_message() ];
+    }
+
+    $code = (int) wp_remote_retrieve_response_code( $res );
+    $raw  = wp_remote_retrieve_body( $res );
+    $json = json_decode( $raw, true );
+
+    if ( $code === 401 ) {
+        return [ 'error' => 'Invalid OpenAI API key. Please check your key in Settings.' ];
+    }
+    if ( $code === 429 ) {
+        return [ 'error' => 'OpenAI rate limit reached. Please try again in a moment.' ];
+    }
+    if ( $code !== 200 ) {
+        $msg = $json['error']['message'] ?? "OpenAI HTTP {$code}";
+        return [ 'error' => $msg ];
+    }
+
+    $content = $json['choices'][0]['message']['content'] ?? '';
+    $parsed  = json_decode( $content, true );
+
+    if ( ! is_array( $parsed ) || empty( $parsed['keyword'] ) ) {
+        if ( preg_match( '/\{.*\}/s', $content, $m ) ) {
+            $parsed = json_decode( $m[0], true );
+        }
+    }
+
+    if ( ! is_array( $parsed ) ) {
+        return [ 'error' => 'Could not parse AI response.' ];
+    }
+
+    return [
+        'keyword'     => $parsed['keyword']     ?? '',
+        'title'       => $parsed['title']       ?? '',
+        'description' => $parsed['description'] ?? '',
+        'slug'        => $parsed['slug']        ?? '',
+    ];
+}
+
+/*───────────────────────────────────────────────────────────────
+ * Trial: Call backend /trial-snippet endpoint
+ *───────────────────────────────────────────────────────────────*/
+function aish_call_trial_api( string $trial_token, array $post_data ): array {
+    $data = [
+        'trial_token'  => $trial_token,
+        'post_title'   => $post_data['post_title']   ?? '',
+        'post_excerpt' => $post_data['post_excerpt'] ?? '',
+        'post_type'    => $post_data['post_type']    ?? 'post',
+        'slug'         => $post_data['slug']         ?? '',
+        'domain'       => home_url(),
+        'plugin'       => 'ai-snippet-seo-helper',
+    ];
+
+    $res = wp_remote_post( 'https://rankpilotai.com/wp-json/rankpilotai/v1/trial-snippet', [
+        'headers' => [ 'Content-Type' => 'application/json' ],
+        'body'    => wp_json_encode( $data ),
+        'timeout' => 30,
+    ] );
+
+    if ( is_wp_error( $res ) ) {
+        return [ 'error' => $res->get_error_message() ];
+    }
+
+    $code = (int) wp_remote_retrieve_response_code( $res );
+    $json = json_decode( wp_remote_retrieve_body( $res ), true );
+
+    if ( $code !== 200 ) {
+        $msg = $json['error'] ?? "Trial API HTTP {$code}";
+        return [ 'error' => $msg, 'exhausted' => ! empty( $json['exhausted'] ) ];
+    }
+
+    return $json;
+}
 
 /** Minimal multibyte polyfill (for environments without mbstring) */
 if ( ! function_exists( 'mb_strlen' ) ) {
