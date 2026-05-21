@@ -1,6 +1,6 @@
 <?php
 /*  AI Snippet SEO Helper — Settings Page (Admin)
- *  Version: 1.0.11
+ *  Version: 1.0.12
  *  Three modes: Trial (25 free), BYOK (own OpenAI key), Pro (RankPilotAI)
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }

@@ -1,7 +1,7 @@
 <?php
 /**
  * AI Snippet SEO Helper — Uninstall Script
- * Version: 1.0.11
+ * Version: 1.0.12
  *
  * Purpose
  * -------

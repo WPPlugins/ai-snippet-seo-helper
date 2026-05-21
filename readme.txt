@@ -2,9 +2,9 @@
 Contributors: rankpilotai
 Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
-Tested up to: 6.9.1
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,10 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.12 =
+* Compatibility: tested up to WordPress 7.0.
+* Maintenance: minor housekeeping and copy cleanup. No functional changes.
+
 = 1.0.11 =
 * NEW: Three-mode system - Trial (25 free tokens), BYOK (your own OpenAI key), Pro (RankPilotAI).
 * NEW: Plugin works immediately after install with zero-friction free trial.
@@ -162,6 +166,9 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 * Initial public release: Rank Math panel integration, token usage overview, Auto-Slug option, model gating by plan, hardened connection & retries.
 
 == Upgrade Notice ==
+= 1.0.12 =
+Compatibility update: tested up to WordPress 7.0. Minor maintenance, no functional changes.
+
 = 1.0.11 =
 Major update: Free trial (25 tokens), BYOK mode (unlimited with your own OpenAI key), redesigned settings page. Existing Pro users are not affected.
 
