@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,10 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.15 =
+* Maintenance: routine housekeeping, minor code cleanup and performance tuning. No functional changes.
+* Compatibility: re-verified with WordPress 7.0.
+
 = 1.0.14 =
 * Maintenance: minor polish, code cleanup and stability improvements. No functional changes.
 * Compatibility: re-verified with WordPress 7.0.
@@ -185,3 +189,4 @@ Major update: Free trial (25 tokens), BYOK mode (unlimited with your own OpenAI 
 
 = 1.0.0 =
 First public release.
+
