@@ -4,21 +4,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * AI Snippet SEO Helper — JSON HTTP Helper
+ * AI Snippet SEO Helper - JSON HTTP Helper
  * Version: 1.0.1
  *
- * Küçük bir wp_remote_* sarmalayıcısı (RankPilot API çağrıları için).
+ * A small wp_remote_* wrapper used for RankPilot API calls.
  *
- * Davranış:
- * - WordPress HTTP API varsayılanlarını ve SSL doğrulamasını kullanır.
- * - Geçici network hatalarında (timeout / DNS) bir kez yeniden dener.
- * - Bazı HTTP kodlarında (429 / 5xx / 52x) bir kez yeniden dener.
+ * Behaviour:
+ * - Uses the WordPress HTTP API defaults, with TLS verification always on.
+ * - Retries once on transient network errors (timeout / DNS).
+ * - Retries once on selected HTTP status codes (429 / 5xx / 52x).
  *
- * Filtreler:
- * - aish_http_args        → çağrı öncesi argümanları değiştirmek için
- * - aish_http_retry_codes → hangi HTTP kodlarının retry tetikleyeceği
- * - aish_http_retries     → ekstra deneme sayısı (varsayılan 1)
- * - aish_http_result      → son sonucu incelemek/değiştirmek için
+ * Filters:
+ * - aish_http_args        -> modify the request arguments before the call
+ * - aish_http_retry_codes -> which HTTP status codes trigger a retry
+ * - aish_http_retries     -> number of extra attempts (default 1)
+ * - aish_http_result      -> inspect or modify the final result
  */
 
 if ( ! function_exists( 'aish_http_json' ) ) {
@@ -65,7 +65,7 @@ if ( ! function_exists( 'aish_http_json' ) ) {
 				continue;
 			}
 
-			// WP_Error: sadece geçici network hatalarında retry
+			// WP_Error: retry only on transient network errors
 			$msg = implode( '; ', $res->get_error_messages() );
 
 			$transient_err = ( stripos( $msg, 'timed out' ) !== false )
@@ -79,7 +79,7 @@ if ( ! function_exists( 'aish_http_json' ) ) {
 				continue;
 			}
 
-			// retry yok veya tükendi
+			// No retry available, or attempts exhausted
 			break;
 		}
 

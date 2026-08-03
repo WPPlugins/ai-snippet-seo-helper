@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,12 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.16 =
+* NEW: Rank Math SEO is now declared as a formal dependency through the "Requires Plugins" header, so WordPress 6.5 and newer prevents activation without it and offers to install it for you.
+* Improvement: `wp-admin/includes/plugin.php` is only loaded when it is actually needed, instead of on every admin request.
+* Maintenance: remaining inline code comments translated to English.
+* Compatibility: re-verified with WordPress 7.0.
+
 = 1.0.15 =
 * Maintenance: routine housekeeping, minor code cleanup and performance tuning. No functional changes.
 * Compatibility: re-verified with WordPress 7.0.
@@ -178,6 +184,9 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 * Initial public release: Rank Math panel integration, token usage overview, Auto-Slug option, model gating by plan, hardened connection & retries.
 
 == Upgrade Notice ==
+
+= 1.0.16 =
+Rank Math SEO is now declared as a formal plugin dependency. Safe to update; no change in behaviour if Rank Math is already active.
 = 1.0.13 =
 Maintenance release. Safe to update; no functional changes.
 
@@ -189,4 +198,5 @@ Major update: Free trial (25 tokens), BYOK mode (unlimited with your own OpenAI 
 
 = 1.0.0 =
 First public release.
+
 

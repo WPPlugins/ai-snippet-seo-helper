@@ -3,7 +3,7 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.15
+Version: 1.0.16
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
@@ -11,6 +11,7 @@ Domain Path: /languages
 Requires at least: 5.8
 Tested up to:      7.0
 Requires PHP:      7.4
+Requires Plugins:  seo-by-rank-math
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 */
@@ -22,7 +23,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.15' );
+define( 'AISH_VERSION',  '1.0.16' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -44,8 +45,12 @@ if ( is_admin() ) {
         }
     }
 
-    // Check if Rank Math SEO is active
-    include_once ABSPATH . 'wp-admin/includes/plugin.php';
+    // Check if Rank Math SEO is active. On WordPress 6.5+ the "Requires Plugins" header
+    // already blocks activation without Rank Math; this notice covers older versions and
+    // the case where Rank Math is deactivated after this plugin was activated.
+    if ( ! function_exists( 'is_plugin_active' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
 
     if (
         ! function_exists( 'is_plugin_active' )
@@ -676,7 +681,7 @@ add_action( 'add_meta_boxes', function () {
 
 /* ADMIN MENU ICON STYLES */
 function aish_enqueue_admin_menu_icon_style( $hook ) {
-	// Sadece admin tarafında, menü ikonu için küçük bir stil dosyası
+	// Admin-side only: small stylesheet for the admin menu icon.
 	wp_enqueue_style(
 		'aish-admin-menu-css',
 		AISH_URL . 'admin/assets/css/admin-menu.css',
