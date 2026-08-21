@@ -141,7 +141,7 @@ function aish_call_trial_api( string $trial_token, array $post_data ): array {
     $json = json_decode( wp_remote_retrieve_body( $res ), true );
 
     if ( $code !== 200 ) {
-        $msg = $json['error'] ?? "Trial API HTTP {$code}";
+        $msg = isset( $json['error'] ) && is_scalar( $json['error'] ) ? (string) $json['error'] : "Trial API HTTP {$code}";
         return [ 'error' => $msg, 'exhausted' => ! empty( $json['exhausted'] ) ];
     }
 
@@ -159,6 +159,7 @@ if ( ! function_exists( 'aish_log' ) ) {
 		if ( defined('WP_DEBUG') && WP_DEBUG ) {
 			$line = '[AISH] ' . ( is_string($msg) ? $msg : wp_json_encode($msg) );
 			if ( $ctx ) $line .= ' ' . wp_json_encode($ctx);
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug output, gated by WP_DEBUG.
 			error_log( $line );
 		}
 	}
@@ -307,6 +308,7 @@ if ( ! function_exists( 'aish_call_rankpilot_api' ) ) {
 		$r = aish_http_json( AISH_RP_API . '/snippet', $payload, 'POST', ['timeout'=>30] );
 		if ( is_wp_error( $r ) ) {
 			aish_log('API request error', ['err'=>$r->get_error_message()]);
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- delivered as JSON to admin.js and shown with alert(); never echoed as HTML.
 			throw new Exception( 'API request error: ' . $r->get_error_message() );
 		}
 		$code = wp_remote_retrieve_response_code( $r );
@@ -314,6 +316,7 @@ if ( ! function_exists( 'aish_call_rankpilot_api' ) ) {
 
 		if ( (int)$code !== 200 ) {
 			aish_log('RankPilotAI API HTTP error', ['code'=>$code,'body'=>substr((string)$body,0,300)]);
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- delivered as JSON to admin.js and shown with alert(); never echoed as HTML.
 			throw new Exception( 'RankPilotAI API Error (HTTP ' . $code . '): ' . $body );
 		}
 

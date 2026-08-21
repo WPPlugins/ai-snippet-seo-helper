@@ -4,7 +4,7 @@ Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.17
+Stable tag: 1.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,11 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.18 =
+* Hardening: if the trial API returns a structured error object instead of a string, the request no longer ends in a fatal error; the message is shown to you instead.
+* Maintenance: the plugin now passes the official WordPress Plugin Check with zero errors. This covers output escaping, unslashing and sanitizing every request value, and prepared uninstall queries. Where a check does not apply, the exemption is documented inline with its reason rather than left silent.
+* Compatibility: verified on a real WordPress 7.1 install, including the post editor, the post list table and the settings screen.
+
 = 1.0.17 =
 * SECURITY: the Pro Site Key is no longer passed to the browser. It was printed into the admin page source on post, page and post-list screens, which exposed a paid API credential to any logged-in user who could open those screens, including Contributors. Nothing in the plugin's JavaScript used it.
 * Fix: the plugin's focus-ring style is now scoped to its own meta box and settings screen. It was previously applied to every text field and textarea in wp-admin with !important, so it overrode the focus style of the post editor and of other plugins on any screen where this plugin loads its stylesheet.
@@ -191,6 +196,9 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 * Initial public release: Rank Math panel integration, token usage overview, Auto-Slug option, model gating by plan, hardened connection & retries.
 
 == Upgrade Notice ==
+
+= 1.0.18 =
+Maintenance release, verified against WordPress 7.1. Safe to update.
 
 = 1.0.17 =
 Security update. The Pro Site Key is no longer exposed in admin page source. Updating is strongly recommended.

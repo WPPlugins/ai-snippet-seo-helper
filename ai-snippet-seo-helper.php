@@ -3,7 +3,7 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.17
+Version: 1.0.18
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
@@ -23,7 +23,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.17' );
+define( 'AISH_VERSION',  '1.0.18' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -106,6 +106,7 @@ if ( ! function_exists('aish_get_token_status') ) {
 
 /* ADMIN ASSETS (post editor + list/bulk) */
 function aish_enqueue_admin_assets( $hook ) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     $force = ! empty( $_GET['aish_job'] );
     $is_settings = ( $hook === 'toplevel_page_ai-snippet-seo-helper' );
     if ( ! $force && ! $is_settings && ! in_array( $hook, [ 'post.php', 'post-new.php', 'edit.php' ], true ) ) {
@@ -453,6 +454,7 @@ function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 		if ( ! $api_key ) throw new Exception( 'OpenAI API key missing.' );
 
 		$res = aish_call_openai_direct( $api_key, $post_data );
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- delivered as JSON to admin.js and shown with alert(); never echoed as HTML.
 		if ( ! empty( $res['error'] ) ) throw new Exception( $res['error'] );
 
 	} elseif ( $mode === 'trial' ) {
@@ -464,6 +466,7 @@ function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 		if ( ! empty( $res['error'] ) ) {
 			$msg = $res['error'];
 			if ( ! empty( $res['exhausted'] ) ) $msg = 'Free trial tokens exhausted. Enter an OpenAI API key or upgrade to Pro.';
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- delivered as JSON to admin.js and shown with alert(); never echoed as HTML.
 			throw new Exception( $msg );
 		}
 		$remaining = $res['remaining'] ?? null;
@@ -575,7 +578,9 @@ add_action( 'admin_init', 'aish_register_bulk_actions' );
 /* ADMIN NOTICES (bulk progress + results) */
 add_action('admin_notices', function (){
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     if ( ! empty($_GET['aish_job']) ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
         $jid = sanitize_text_field( wp_unslash( $_GET['aish_job'] ) );
         echo '<div id="aish-bulk-box" class="notice notice-info is-dismissible" style="position:relative;">'
            . '<p><strong>AI Snippet SEO Helper:</strong> Running bulk job… '
@@ -584,15 +589,18 @@ add_action('admin_notices', function (){
            . '</div>';
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     if ( isset($_GET['aish_berror']) && $_GET['aish_berror'] === 'notoken' ) {
         echo '<div class="notice notice-error is-dismissible"><p><strong>AI Snippet SEO Helper:</strong> No Site Key configured.</p></div>';
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     if ( ! empty($_GET['aish_bzerotok']) ) {
         echo '<div class="notice notice-error is-dismissible"><p><strong>AI Snippet SEO Helper:</strong> Failed – no tokens left. '
            . '<a href="' . esc_url(home_url('/tokens-2/?plugin=ai-snippet-seo-helper')) . '" target="_blank" rel="noopener">Buy Tokens</a> to continue.</p></div>';
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     if ( ! empty($_GET['aish_binsufficient']) ) {
         echo '<div class="notice notice-warning is-dismissible"><p><strong>AI Snippet SEO Helper:</strong> Not enough tokens for the selected model. '
    . 'Please switch to a cheaper model (e.g. GPT-4 Turbo) from '
@@ -600,14 +608,20 @@ add_action('admin_notices', function (){
    . 'or <a href="' . esc_url(home_url('/tokens-2/?plugin=ai-snippet-seo-helper')) . '" target="_blank" rel="noopener">Buy Tokens</a>.</p></div>';
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     if ( isset($_GET['aish_bsuccess']) || isset($_GET['aish_bfailed']) ) {
-        $s = (int)($_GET['aish_bsuccess'] ?? 0);
-        $f = (int)($_GET['aish_bfailed']  ?? 0);
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only display parameter, no state change; cast to int is the sanitization, absint() would flip a negative and change which notice renders.
+        $s = (int) wp_unslash( $_GET['aish_bsuccess'] ?? 0 );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only display parameter, no state change; cast to int is the sanitization, absint() would flip a negative and change which notice renders.
+        $f = (int) wp_unslash( $_GET['aish_bfailed']  ?? 0 );
 
         if ( $s > 0 ) {
             echo '<div class="notice notice-success is-dismissible"><p><strong>AI Snippet SEO Helper:</strong> Generated for ' . intval($s) . ' item(s).</p></div>';
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
         if ( $f > 0 && empty($_GET['aish_bzerotok']) ) {
             echo '<div class="notice notice-error is-dismissible"><p><strong>AI Snippet SEO Helper:</strong> Failed for ' . intval($f) . ' item(s).</p></div>';
         }
@@ -691,13 +705,13 @@ function aish_enqueue_admin_menu_icon_style( $hook ) {
 add_action( 'admin_enqueue_scripts', 'aish_enqueue_admin_menu_icon_style' );
 
 /* LIST TABLE: SEO Snippet Score column */
-foreach ( [ 'post', 'page' ] as $pt ) {
-	add_filter( "manage_{$pt}_posts_columns", function ( $cols ) {
+foreach ( [ 'post', 'page' ] as $aish_pt ) {
+	add_filter( "manage_{$aish_pt}_posts_columns", function ( $cols ) {
 		$cols['aish_scorecol'] = esc_html__( 'SEO Snippet Score', 'ai-snippet-seo-helper' );
 		return $cols;
 	} );
 
-	add_action( "manage_{$pt}_posts_custom_column", function ( $col, $post_id ) {
+	add_action( "manage_{$aish_pt}_posts_custom_column", function ( $col, $post_id ) {
 		if ( $col !== 'aish_scorecol' ) {
 			return;
 		}
@@ -724,6 +738,7 @@ add_action('restrict_manage_posts', function () {
     $screen = get_current_screen();
     if ($screen->base !== 'edit') return;
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display parameter, no state change.
     $val = isset($_GET['aish_filter']) ? sanitize_text_field( wp_unslash( $_GET['aish_filter'] ) ) : '';
     echo '<select name="aish_filter" style="max-width:180px">'
        . '<option value="">AI Snippet SEO Helper</option>'
@@ -737,6 +752,7 @@ add_action('restrict_manage_posts', function () {
 
 add_action('pre_get_posts', function($q){
     if (!is_admin() || !$q->is_main_query()) return;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter parameter, no state change.
     $f = isset($_GET['aish_filter']) ? sanitize_text_field( wp_unslash( $_GET['aish_filter'] ) ) : '';
     if (!$f) return;
 

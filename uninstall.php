@@ -28,6 +28,7 @@ delete_option( 'aish_options' );  // current
 delete_option( 'aish_settings' ); // legacy
 
 /** 2) Plugin-specific post meta */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time uninstall cleanup, caching is not applicable.
 $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s )",
@@ -37,6 +38,7 @@ $wpdb->query(
 );
 
 /** 3) Transients: token-info & bulk job caches */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time uninstall cleanup, caching is not applicable.
 $wpdb->query(
 	"DELETE FROM {$wpdb->options}
 	 WHERE option_name LIKE '_transient_aish_tok_%'
@@ -46,6 +48,7 @@ $wpdb->query(
 );
 
 /** 4) Optional user meta (if the helper stored token markers) */
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time uninstall cleanup, caching is not applicable.
 $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM {$wpdb->usermeta} WHERE meta_key = %s",
