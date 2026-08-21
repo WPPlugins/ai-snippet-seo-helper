@@ -347,7 +347,7 @@ function aish_call_rankpilot_api_bulk( string $site_token, array $items, string 
 		'site_token'    => $site_token,
 		'plugin'        => 'ai-snippet-seo-helper',
 		'site_url'      => home_url(),
-		'domain'        => parse_url( home_url(), PHP_URL_HOST ),
+		'domain'        => wp_parse_url( home_url(), PHP_URL_HOST ),
 		'model'         => strtolower( $model_sel ?: 'gpt-4-turbo' ),
 		'custom_prompt' => $opts['custom_prompt'] ?? '',
 		'auto_slug'     => ( $opts['auto_slug'] ?? 'no' ) === 'yes',

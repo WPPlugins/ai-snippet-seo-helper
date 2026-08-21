@@ -18,10 +18,11 @@ function aish_render_settings_page() {
 	$mode  = aish_active_mode();
 
 	/* ───────────── FORM SUBMISSIONS ───────────── */
-	if ( isset($_POST['aish_action']) && check_admin_referer($_POST['aish_action']) ){
+	$aish_action = isset($_POST['aish_action']) ? sanitize_key( wp_unslash( $_POST['aish_action'] ) ) : '';
+	if ( $aish_action !== '' && check_admin_referer( $aish_action ) ){
 		if ( ! current_user_can('manage_options') ) wp_die('Insufficient permissions');
 
-		if ( $_POST['aish_action'] === 'aish_save_site_key' ){
+		if ( $aish_action === 'aish_save_site_key' ){
 			$newKey = sanitize_text_field( wp_unslash( $_POST['site_token'] ?? '' ) );
 			try { $test = aish_check_token_status( $newKey, true ); }
 			catch (Throwable $e) { $test = aish_check_token_status( $newKey ); }
@@ -38,11 +39,11 @@ function aish_render_settings_page() {
 			$token = $opts['site_token'] ?? '';
 			$mode  = aish_active_mode();
 
-		} elseif ( $_POST['aish_action'] === 'aish_save_seo_settings' ){
+		} elseif ( $aish_action === 'aish_save_seo_settings' ){
 			$mc = sanitize_text_field( wp_unslash( $_POST['model_choice'] ?? 'gpt-4-turbo' ) );
 			$opts['model_choice'] = $mc;
 			$opts['custom_prompt'] = sanitize_textarea_field( wp_unslash( $_POST['custom_prompt'] ?? '' ) );
-			$opts['auto_slug'] = ( isset($_POST['auto_slug']) && $_POST['auto_slug'] === 'yes' ) ? 'yes' : 'no';
+			$opts['auto_slug'] = ( isset($_POST['auto_slug']) && sanitize_key( wp_unslash( $_POST['auto_slug'] ) ) === 'yes' ) ? 'yes' : 'no';
 			update_option( AISH_OPT_KEY, $opts );
 			$model = $mc;
 			echo '<div class="notice notice-success is-dismissible"><p>Settings saved.</p></div>';
@@ -300,7 +301,7 @@ function aish_render_settings_page() {
 				<div class="aish-usage-grid">
 					<div class="aish-usage-stat">
 						<span class="aish-usage-label">Website</span>
-						<span class="aish-usage-value"><?php echo esc_html( parse_url( home_url(), PHP_URL_HOST ) ); ?></span>
+						<span class="aish-usage-value"><?php echo esc_html( wp_parse_url( home_url(), PHP_URL_HOST ) ); ?></span>
 					</div>
 					<div class="aish-usage-stat">
 						<span class="aish-usage-label">Used</span>

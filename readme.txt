@@ -2,9 +2,9 @@
 Contributors: rankpilotai
 Tags: rank math, seo, snippets, meta description, title
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,13 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.17 =
+* SECURITY: the Pro Site Key is no longer passed to the browser. It was printed into the admin page source on post, page and post-list screens, which exposed a paid API credential to any logged-in user who could open those screens, including Contributors. Nothing in the plugin's JavaScript used it.
+* Fix: the plugin's focus-ring style is now scoped to its own meta box and settings screen. It was previously applied to every text field and textarea in wp-admin with !important, so it overrode the focus style of the post editor and of other plugins on any screen where this plugin loads its stylesheet.
+* Hardening: form and query values are now unslashed before sanitizing, and the settings form action is normalized once before the nonce check instead of being read raw from the request.
+* Maintenance: switched to wp_parse_url() for consistency with the rest of the codebase.
+* Compatibility: tested with WordPress 7.1.
+
 = 1.0.16 =
 * NEW: Rank Math SEO is now declared as a formal dependency through the "Requires Plugins" header, so WordPress 6.5 and newer prevents activation without it and offers to install it for you.
 * Improvement: `wp-admin/includes/plugin.php` is only loaded when it is actually needed, instead of on every admin request.
@@ -184,6 +191,9 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 * Initial public release: Rank Math panel integration, token usage overview, Auto-Slug option, model gating by plan, hardened connection & retries.
 
 == Upgrade Notice ==
+
+= 1.0.17 =
+Security update. The Pro Site Key is no longer exposed in admin page source. Updating is strongly recommended.
 
 = 1.0.16 =
 Rank Math SEO is now declared as a formal plugin dependency. Safe to update; no change in behaviour if Rank Math is already active.

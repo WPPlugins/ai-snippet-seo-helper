@@ -131,10 +131,14 @@
   line-height: 1.5;
 }
 
-/* ========== FOCUS FIX ========== */
-input[type="text"]:focus,
-textarea:focus {
-  outline: 2px solid #3b82f6 !important;
+/* ========== FOCUS FIX (scoped to this plugin's own UI) ========== */
+#aish_seo_helper input[type="text"]:focus,
+#aish_seo_helper textarea:focus,
+.aish-box input[type="text"]:focus,
+.aish-box textarea:focus,
+.aish-settings-wrap input[type="text"]:focus,
+.aish-settings-wrap textarea:focus {
+  outline: 2px solid #3b82f6;
   outline-offset: -1px;
 }
 

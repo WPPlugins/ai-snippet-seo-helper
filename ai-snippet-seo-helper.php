@@ -3,13 +3,13 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.16
+Version: 1.0.17
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
 Domain Path: /languages
 Requires at least: 5.8
-Tested up to:      7.0
+Tested up to:      7.1
 Requires PHP:      7.4
 Requires Plugins:  seo-by-rank-math
 License:           GPLv2 or later
@@ -23,7 +23,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.16' );
+define( 'AISH_VERSION',  '1.0.17' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -135,7 +135,6 @@ function aish_enqueue_admin_assets( $hook ) {
 		[
 			'ajaxurl'    => admin_url( 'admin-ajax.php' ),
 			'nonce'      => wp_create_nonce( 'aish_nonce' ),
-			'site_token' => $opts['site_token'] ?? '',
 			'rest_url'   => home_url( '/wp-json/rankpilotai/v1' ),
 			'home'       => home_url( '/' ),
 			'mode'       => aish_active_mode(),
@@ -157,7 +156,7 @@ function aish_ajax_trial_register() {
 		'headers' => [ 'Content-Type' => 'application/json' ],
 		'body'    => wp_json_encode( [
 			'site_url' => home_url(),
-			'domain'   => parse_url( home_url(), PHP_URL_HOST ),
+			'domain'   => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'plugin'   => 'ai-snippet-seo-helper',
 		] ),
 		'timeout' => 15,
@@ -305,7 +304,7 @@ function aish_ajax_bulk_tick(){
 		wp_send_json_error(['msg'=>'Unauthorized']);
 	}
 
-	$jid = sanitize_text_field($_POST['job'] ?? '');
+	$jid = sanitize_text_field( wp_unslash( $_POST['job'] ?? '' ) );
 	if ( ! $jid ) wp_send_json_error(['msg'=>'Missing job id']);
 
 	$job = aish_get_job($jid);
@@ -385,7 +384,7 @@ function aish_ajax_bulk_cancel(){
 	if ( ! current_user_can('edit_posts') ) {
 		wp_send_json_error(['msg'=>'Unauthorized']);
 	}
-	$jid = sanitize_text_field($_POST['job'] ?? '');
+	$jid = sanitize_text_field( wp_unslash( $_POST['job'] ?? '' ) );
 	if ($jid) aish_delete_job($jid);
 	wp_send_json_success();
 }
@@ -441,7 +440,7 @@ function aish_generate_snippet_for_post( int $post_id, bool $return = false ) {
 		$payload = array_merge( $post_data, [
 			'model'         => $model,
 			'custom_prompt' => trim( (string) ( $opts['custom_prompt'] ?? '' ) ),
-			'domain'        => parse_url( home_url(), PHP_URL_HOST ),
+			'domain'        => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'plugin'        => 'ai-snippet-seo-helper',
 			'auto_slug'     => ( $opts['auto_slug'] ?? 'no' ) === 'yes',
 		] );
@@ -577,7 +576,7 @@ add_action( 'admin_init', 'aish_register_bulk_actions' );
 add_action('admin_notices', function (){
 
     if ( ! empty($_GET['aish_job']) ) {
-        $jid = sanitize_text_field($_GET['aish_job']);
+        $jid = sanitize_text_field( wp_unslash( $_GET['aish_job'] ) );
         echo '<div id="aish-bulk-box" class="notice notice-info is-dismissible" style="position:relative;">'
            . '<p><strong>AI Snippet SEO Helper:</strong> Running bulk job… '
            . '<span id="aish-bulk-text">starting</span></p>'
@@ -725,7 +724,7 @@ add_action('restrict_manage_posts', function () {
     $screen = get_current_screen();
     if ($screen->base !== 'edit') return;
 
-    $val = isset($_GET['aish_filter']) ? sanitize_text_field($_GET['aish_filter']) : '';
+    $val = isset($_GET['aish_filter']) ? sanitize_text_field( wp_unslash( $_GET['aish_filter'] ) ) : '';
     echo '<select name="aish_filter" style="max-width:180px">'
        . '<option value="">AI Snippet SEO Helper</option>'
        . '<option value="has_kw" '.selected($val,'has_kw',false).'>Has Focus Keyword</option>'
@@ -738,7 +737,7 @@ add_action('restrict_manage_posts', function () {
 
 add_action('pre_get_posts', function($q){
     if (!is_admin() || !$q->is_main_query()) return;
-    $f = isset($_GET['aish_filter']) ? sanitize_text_field($_GET['aish_filter']) : '';
+    $f = isset($_GET['aish_filter']) ? sanitize_text_field( wp_unslash( $_GET['aish_filter'] ) ) : '';
     if (!$f) return;
 
     $score_keys = ['_aish_snippet_score','_aish_score'];
