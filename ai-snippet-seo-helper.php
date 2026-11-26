@@ -3,7 +3,7 @@
 Plugin Name: AI Snippet SEO Helper
 Plugin URI:  https://rankpilotai.com/
 Description: Create high quality AI SEO titles and meta descriptions for Rank Math snippet fields in one click, with scoring, bulk actions and optional auto slug.
-Version: 1.0.18
+Version: 1.0.19
 Author:      RankPilotAI
 Author URI:  https://rankpilotai.com
 Text Domain: ai-snippet-seo-helper
@@ -23,7 +23,7 @@ define( 'AISH_FILE',     __FILE__ );
 define( 'AISH_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'AISH_URL',      plugin_dir_url ( __FILE__ ) );
 define( 'AISH_OPT_KEY',  'aish_options' );
-define( 'AISH_VERSION',  '1.0.18' );
+define( 'AISH_VERSION',  '1.0.19' );
 define( 'AISH_RP_API',   'https://rankpilotai.com/wp-json/rankpilotai/v1' );
 
 /* INCLUDES */
@@ -171,7 +171,7 @@ function aish_ajax_trial_register() {
 	$json = json_decode( wp_remote_retrieve_body( $res ), true );
 
 	if ( $code !== 200 || empty( $json['trial_token'] ) ) {
-		wp_send_json_error( [ 'msg' => $json['error'] ?? 'Registration failed.' ] );
+		wp_send_json_error( [ 'msg' => aish_error_text( $json['error'] ?? null, 'Registration failed.' ) ] );
 	}
 
 	$opts = get_option( AISH_OPT_KEY, [] );
@@ -347,7 +347,7 @@ function aish_ajax_bulk_tick(){
 		}
 
 		if ( ! empty($row['error']) ){
-			$txt = (string)$row['error'];
+			$txt = aish_error_text( $row['error'], 'Request failed.' );
 			if ( stripos($txt,'No tokens left') !== false )  $zerotok = true;
 			if ( stripos($txt,'Not enough tokens') !== false ) $insuff = true;
 			$err = $txt;

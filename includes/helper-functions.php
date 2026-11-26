@@ -153,6 +153,25 @@ if ( ! function_exists( 'mb_strlen' ) ) {
 	function mb_strlen( $s, $enc = '' ) { return strlen( $s ); }
 }
 
+/**
+ * Turn an API error value into a readable message.
+ * APIs may return a plain string or a structured object such as
+ * {"error":{"message":"..."}}; anything else falls back.
+ */
+if ( ! function_exists( 'aish_error_text' ) ) {
+	function aish_error_text( $value, string $fallback = '' ) : string {
+		if ( is_scalar( $value ) && '' !== (string) $value ) return (string) $value;
+		if ( is_array( $value ) ) {
+			foreach ( [ 'message', 'detail', 'error', 'msg' ] as $k ) {
+				if ( isset( $value[ $k ] ) && is_scalar( $value[ $k ] ) && '' !== (string) $value[ $k ] ) {
+					return (string) $value[ $k ];
+				}
+			}
+		}
+		return $fallback;
+	}
+}
+
 /** Debug logger (active only when WP_DEBUG is true) */
 if ( ! function_exists( 'aish_log' ) ) {
 	function aish_log( $msg, array $ctx = [] ) : void {

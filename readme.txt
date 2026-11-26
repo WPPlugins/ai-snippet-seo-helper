@@ -1,24 +1,26 @@
-=== AI Snippet SEO Helper ===
+=== AI Snippet SEO Helper – AI Meta Description & SEO Title Generator for Rank Math ===
 Contributors: rankpilotai
-Tags: rank math, seo, snippets, meta description, title
+Tags: rank math, meta description, seo title, ai seo, ai
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.18
+Stable tag: 1.0.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered SEO snippet generation for Rank Math. Create optimized titles, meta descriptions, focus keywords and slugs in one click.
+AI meta description and SEO title generator for Rank Math. Fill titles, descriptions, focus keywords and slugs in one click. 25 free tokens.
 
 == Description ==
 
-AI Snippet SEO Helper generates SEO-optimized titles, meta descriptions, focus keywords and slugs directly inside the Rank Math meta box.
+AI Snippet SEO Helper writes SEO titles, meta descriptions, focus keywords and slugs for you, right inside the Rank Math meta box. One click per post, or bulk generation (Pro) for the posts you have already published.
+
+Writing a unique title and meta description for every post is the SEO task most sites skip. Without one, Google pulls a snippet from the page text, which rarely makes the best case for the click. The Helper writes a search-ready title and description from your content in seconds, shows a live score and preview, and saves it to Rank Math's own fields, so Rank Math keeps rendering the tags exactly as before.
 
 **Three ways to use:**
 
 1. **Free Trial** - Start instantly with 25 free tokens, no registration or API key needed.
 2. **Bring Your Own Key (BYOK)** - Use your own OpenAI API key for unlimited single generations at no cost.
-3. **Pro** - Upgrade for bulk generation, auto-slug, all AI models, custom prompts, and priority support.
+3. **Pro** - Upgrade for bulk generation, auto-slug, all AI models, custom prompts, and priority support. Plans start at $2.99/month, billed yearly. [See pricing](https://rankpilotai.com/ai-snippet-seo-helper-pricing/)
 
 **Highlights**
 
@@ -116,6 +118,10 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 
 == Changelog ==
 
+= 1.0.19 =
+* Fix: if the RankPilotAI API returns a structured error object instead of a plain string, trial registration now shows the actual message instead of "[object Object]", and the bulk generator reports the real reason for a failed row instead of "Array" (which also raised a PHP warning).
+* Compatibility: verified on WordPress 7.1.3 with PHP 8.5 and the latest Rank Math. The official Plugin Check reports zero errors, and the post editor, the post list and the settings screen load without a single PHP notice or deprecation.
+
 = 1.0.18 =
 * Hardening: if the trial API returns a structured error object instead of a string, the request no longer ends in a fatal error; the message is shown to you instead.
 * Maintenance: the plugin now passes the official WordPress Plugin Check with zero errors. This covers output escaping, unslashing and sanitizing every request value, and prepared uninstall queries. Where a check does not apply, the exemption is documented inline with its reason rather than left silent.
@@ -196,6 +202,9 @@ This plugin connects to RankPilotAI's API to generate SEO snippets and to fetch 
 * Initial public release: Rank Math panel integration, token usage overview, Auto-Slug option, model gating by plan, hardened connection & retries.
 
 == Upgrade Notice ==
+
+= 1.0.19 =
+Maintenance release, verified against WordPress 7.1.3 and PHP 8.5. Clearer error messages when the API reports a problem. Safe to update.
 
 = 1.0.18 =
 Maintenance release, verified against WordPress 7.1. Safe to update.
